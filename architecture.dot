@@ -1,0 +1,34 @@
+digraph Architecture {
+  rankdir=LR;
+  node [shape=box, style=rounded, fontname="Helvetica"];
+
+  subgraph cluster_ingest {
+    label="Ingestion";
+    style=dashed;
+    RawDICOM [label="Raw DICOM\n(CT/PET)"];
+    Normalize [label="Normalize / QC"];
+  }
+
+  subgraph cluster_processing {
+    label="AI Processing";
+    style=dashed;
+    Preprocess [label="Preprocess\n(resample, crop)"];
+    Model [label="AI Model\n(3D U-Net)"];
+    Post [label="Postprocess\n(mask clean)"];
+  }
+
+  subgraph cluster_render {
+    label="Rendering";
+    style=dashed;
+    Volume [label="Volume Build"];
+    Cine [label="3D Cinematic\nRendering"];
+  }
+
+  RawDICOM -> Normalize -> Preprocess -> Model -> Post -> Volume -> Cine;
+
+  PatientCfg [shape=note, label="Patient Config\n(metadata)"];
+  PatientCfg -> Preprocess;
+
+  Outputs [shape=box3d, label="Outputs\n(images + report)"];
+  Cine -> Outputs;
+}
